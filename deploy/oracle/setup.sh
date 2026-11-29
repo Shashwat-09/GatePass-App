@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # GatePass on an Oracle Cloud "Always Free" ARM machine (Ubuntu 22.04/24.04).
 # Paste on the machine (see deploy/oracle/README.md):
-#   curl -fsSL https://raw.githubusercontent.com/Shashwat-09/GatePass/release-readiness/deploy/oracle/setup.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/Shashwat-09/GatePass-App/main/deploy/oracle/setup.sh | sudo bash
 # Sets up: Docker, PostgreSQL 16, the API, Caddy (HTTPS from Let's Encrypt),
 # the firewall, backups every 5 minutes + nightly to Oracle Object Storage,
 # and auto-update from GitHub. Safe to run again: it keeps data and secrets.
@@ -9,8 +9,8 @@
 set -euo pipefail
 
 ROOT=/opt/gatepass
-REPO_URL="${REPO_URL:-https://github.com/Shashwat-09/GatePass.git}"
-BRANCH="${BRANCH:-release-readiness}"
+REPO_URL="${REPO_URL:-https://github.com/Shashwat-09/GatePass-App.git}"
+BRANCH="${BRANCH:-main}"
 MODE=main
 PRIMARY_IP=""
 if [[ "${1:-}" == "--standby" ]]; then MODE=standby; PRIMARY_IP="${2:?usage: setup.sh --standby <main machine private IP>}"; fi

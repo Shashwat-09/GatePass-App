@@ -10,6 +10,8 @@ import { auth, bootApp, Ctx, eventBySlug, login, tierByName } from '../helpers';
 const payments = new Map<string, { id: string; status: string; amount: number; currency: string; order_id: string }>();
 let orderSeq = 0;
 let refundsDown = false;
+/** The refund goes through at Razorpay, but its answer never reaches us. */
+let refundAnswerLost = false;
 const fake = http.createServer((req, res) => {
   let body = '';
   req.on('data', (c) => (body += c));
@@ -26,7 +28,10 @@ const fake = http.createServer((req, res) => {
     if (m![2] === '/capture') p.status = 'captured';
     if (m![2] === '/refund') {
       if (refundsDown) return send(502, { error: { description: 'gateway timeout' } });
+      // What Razorpay says when asked twice for a full refund.
+      if (p.status === 'refunded') return send(400, { error: { code: 'BAD_REQUEST_ERROR', description: 'The payment has been fully refunded already' } });
       p.status = 'refunded';
+      if (refundAnswerLost) return send(504, { error: { description: 'gateway timeout' } });
     }
     return send(200, p);
   });
@@ -157,6 +162,33 @@ describe('Razorpay gateway (e2e, fake API)', () => {
       expect(await svc.retryRefunds(20, 0)).toBe(0); // done once
     } finally {
       refundsDown = false;
+      await ctx.ds.getRepository(Tier).update({ id: tier.id }, { quantity: stock.quantity });
+    }
+  });
+
+  it('a return Razorpay took but whose answer was lost: its "already refunded" reply on retry counts as done', async () => {
+    const svc = ctx.app.get(BookingService);
+    const { s, q } = await checkout();
+    await ctx.ds.getRepository(Booking).update({ id: q.bookingId }, { expiresAt: new Date(Date.now() - 1000) });
+    await svc.expireStaleBookings();
+    const tier = await tierByName(ctx, (await eventBySlug(ctx, 'neon-nights')).id, 'General');
+    const stock = await ctx.ds.getRepository(Tier).findOneByOrFail({ id: tier.id });
+    await ctx.ds.getRepository(Tier).update({ id: tier.id }, { quantity: stock.sold + stock.reserved });
+    try {
+      payments.set('pay_lost', { id: 'pay_lost', status: 'captured', amount: q.totalPaise, currency: 'INR', order_id: q.orderRef });
+      refundAnswerLost = true;
+      await ctx.http.post('/api/payment/process-order').set(auth(s.token)).send({
+        ...q, gatewayPayload: { razorpay_payment_id: 'pay_lost', razorpay_order_id: q.orderRef, razorpay_signature: sign(q.orderRef, 'pay_lost') },
+      }).expect(422);
+      refundAnswerLost = false;
+      const bookings = ctx.ds.getRepository(Booking);
+      expect((await bookings.findOneByOrFail({ id: q.bookingId })).status).toBe('refund_pending');
+      expect(payments.get('pay_lost')!.status).toBe('refunded'); // Razorpay has it
+      expect(await svc.retryRefunds(20, 0)).toBe(1); // "fully refunded already" → done, not a failure
+      expect((await bookings.findOneByOrFail({ id: q.bookingId })).status).toBe('refunded');
+      expect(await svc.retryRefunds(20, 0)).toBe(0);
+    } finally {
+      refundAnswerLost = false;
       await ctx.ds.getRepository(Tier).update({ id: tier.id }, { quantity: stock.quantity });
     }
   });

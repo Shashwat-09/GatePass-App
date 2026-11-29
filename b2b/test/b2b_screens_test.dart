@@ -295,6 +295,23 @@ void main() {
     });
   });
 
+  testWidgets('a Razorpay order whose checkout is gone (keys removed): a plain message and Cancel, never a dead end', (t) async {
+    const order = B2bOrderView(
+      id: 'b2b-rz01', code: 'B2B-RZ01', status: OrderStatus.awaitingPayment, quantity: 2, unitPricePaise: 60000, totalPaise: 120000,
+      eventTitle: 'Sunset Sessions', tierName: 'General Admission', upiUri: 'upi://pay?pa=demo.distributor@okaxis&am=1200.00',
+      upiId: 'demo.distributor@okaxis', payeeName: 'Demo Distributor', autoConfirm: true, gateway: 'razorpay',
+    );
+    await boot(t, const PayScreen(order: order), role: Role.reseller);
+    expect(find.byKey(const Key('pay-unavailable')), findsOneWidget);
+    expect(find.textContaining('Online payment for this order isn’t available right now'), findsOneWidget);
+    expect(find.byKey(const Key('pay-razorpay')), findsNothing);
+    expect(find.byKey(const Key('pay-online')), findsNothing);
+    await t.tap(find.text('Cancel Order'));
+    await t.pumpAndSettle();
+    expect(find.text('Cancel this order?'), findsOneWidget); // the cancel works from here
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('without Razorpay or YouPI, the seller pays the QR and enters the UTR', (t) async {
     const order = B2bOrderView(
       id: 'b2b-7q2m', code: 'B2B-7Q2M', status: OrderStatus.awaitingPayment, quantity: 2, unitPricePaise: 60000, totalPaise: 120000,

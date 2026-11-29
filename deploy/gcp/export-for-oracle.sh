@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Moves GatePass data from Google Cloud to the Oracle machine (deploy/oracle/README.md §Move your data).
 # Run in Google Cloud Shell:
-#   curl -fsSL https://raw.githubusercontent.com/Shashwat-09/GatePass/release-readiness/deploy/gcp/export-for-oracle.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Shashwat-09/GatePass-App/main/deploy/gcp/export-for-oracle.sh | bash
 # It packs the database, the uploaded pictures and the signing keys + test code (so existing QR codes,
 # links and sign-in codes keep working) into one file locked with a passphrase you choose, and puts it in
 # your Oracle backup bucket. Nothing is deleted on Google Cloud.

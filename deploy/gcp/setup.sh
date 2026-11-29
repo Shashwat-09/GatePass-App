@@ -13,7 +13,7 @@
 set -euo pipefail
 
 REGION="${REGION:-asia-south1}"           # Mumbai
-REPO="${GITHUB_REPO:-Shashwat-09/GatePass}"
+REPO="${GITHUB_REPO:-Shashwat-09/GatePass-App}"
 SERVICE="gatepass-api"
 DB_INSTANCE="gatepass-db"
 DB_NAME="gatepass"

@@ -55,7 +55,7 @@ Without a domain, setup uses a free address like `140-238-1-2.sslip.io`. That wo
 Instance page › **Cloud Shell** (or your own terminal), then:
 ```bash
 ssh -i <downloaded-key>.key ubuntu@<public IP>
-curl -fsSL https://raw.githubusercontent.com/Shashwat-09/GatePass/release-readiness/deploy/oracle/setup.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/Shashwat-09/GatePass-App/main/deploy/oracle/setup.sh | sudo bash
 ```
 It asks for the web address, the region (`ap-mumbai-1` or `ap-hyderabad-1`), the namespace, and the two halves of the key.
 
@@ -68,7 +68,7 @@ Pick a quiet time. Changes made on Google after the export won't come across.
 
 1. In **Google Cloud Shell**:
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/Shashwat-09/GatePass/release-readiness/deploy/gcp/export-for-oracle.sh | bash
+   curl -fsSL https://raw.githubusercontent.com/Shashwat-09/GatePass-App/main/deploy/gcp/export-for-oracle.sh | bash
    ```
    It packs the database, the pictures, the ticket signing key and the test code into one file locked with a passphrase you choose, and puts it in your Oracle bucket.
 2. On the **Oracle machine**:
@@ -118,7 +118,7 @@ The free 2 CPUs are split into two 1-CPU machines. If the main one dies, the sta
    Copy the long line it prints.
 5. On the standby:
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/Shashwat-09/GatePass/release-readiness/deploy/oracle/setup.sh | sudo bash -s -- --standby <main machine's PRIVATE IP>
+   curl -fsSL https://raw.githubusercontent.com/Shashwat-09/GatePass-App/main/deploy/oracle/setup.sh | sudo bash -s -- --standby <main machine's PRIVATE IP>
    ```
    Paste the line when asked. Then `sudo gatepass status` shows how far behind it is (normally 0–1 s).
 6. **If the main machine dies:**

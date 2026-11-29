@@ -2,7 +2,7 @@ import { createHmac, randomUUID } from 'crypto';
 import http from 'http';
 import { AddressInfo } from 'net';
 import { resetConfig } from '../../src/config/config';
-import { B2bOrder, Booking, City, Ticket, User } from '../../src/db/entities';
+import { B2bOrder, Booking, City, Notification, Ticket, User } from '../../src/db/entities';
 import { youpiOutcome } from '../../src/payments/gateway';
 import { auth, bootApp, Ctx, eventBySlug, login, tierByName, approveChanges } from '../helpers';
 
@@ -210,6 +210,33 @@ describe('YouPI gateway: customer checkout and B2B auto-confirm (e2e, fake YouPI
       const second = [...sessions.values()].filter((s) => s.metadata?.orderId === o.id).find((s) => s.paymentId !== first.paymentId)!;
       second.status = 'OBSERVED_SUCCESS';
       expect((await as(seller).get(`reseller/orders/${o.id}`).expect(200)).body.data.status).toBe('paid');
+    });
+
+    it('money that arrives for a cancelled order issues nothing: it is to be returned by UPI, and both sides are told', async () => {
+      const o = (await as(seller).post('reseller/orders', { tierId, quantity: 1, recipients: [{ phone: customer, qty: 1 }] }).expect(200)).body.data;
+      const yp = [...sessions.values()].find((s) => s.metadata?.orderId === o.id)!;
+      await as(seller).post(`reseller/orders/${o.id}/cancel`).expect(200);
+      // The seller had paid in their UPI app just before cancelling.
+      await hook('dist-merchant', { event: 'OBSERVED_SUCCESS', paymentId: yp.paymentId, orderId: o.code, amountPaise: o.totalPaise, utr: '698765432101', metadata: { kind: 'b2b', orderId: o.id } }).expect(200);
+      const after = await ctx.ds.getRepository(B2bOrder).findOneByOrFail({ id: o.id });
+      expect(after).toMatchObject({ status: 'refund_due', bookingIds: [] });
+      const inbox = (userId: string) => ctx.ds.getRepository(Notification).find({ where: { userId }, order: { createdAt: 'DESC' } });
+      const told = (await inbox(dist.userId))[0];
+      expect(told.title).toBe('Payment to return by hand');
+      expect(told.body).toContain('Send it back to the seller by UPI');
+      expect((await inbox(seller.userId))[0].title).toBe('Your money is being returned');
+      // Final: the app asking again issues nothing.
+      yp.status = 'OBSERVED_SUCCESS';
+      expect((await as(seller).get(`reseller/orders/${o.id}`).expect(200)).body.data.status).toBe('refund_due');
+      expect((await ctx.ds.getRepository(B2bOrder).findOneByOrFail({ id: o.id })).bookingIds).toEqual([]);
+    });
+
+    it('a YouPI payment only settles that distributor’s YouPI orders', async () => {
+      const o = (await as(seller).post('reseller/orders', { tierId, quantity: 1, recipients: [{ phone: customer, qty: 1 }] }).expect(200)).body.data;
+      const yp = [...sessions.values()].find((s) => s.metadata?.orderId === o.id)!;
+      await ctx.ds.getRepository(B2bOrder).update({ id: o.id }, { gateway: 'cashfree' }); // same reference, another gateway
+      await hook('dist-merchant', { event: 'OBSERVED_SUCCESS', paymentId: yp.paymentId, orderId: o.code, amountPaise: o.totalPaise, metadata: { kind: 'b2b', orderId: o.id } }).expect(200);
+      expect((await ctx.ds.getRepository(B2bOrder).findOneByOrFail({ id: o.id })).status).toBe('awaiting_payment');
     });
   });
 });

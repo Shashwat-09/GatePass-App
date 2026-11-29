@@ -64,7 +64,7 @@ cmd_update() {
   exec 9>"$STATE/update.lock"; flock -n 9 || exit 0
   local before after changed
   before="$(git -C src rev-parse HEAD)"
-  git -C src fetch -q origin "${BRANCH:-release-readiness}" || die "can't reach GitHub"
+  git -C src fetch -q origin "${BRANCH:-main}" || die "can't reach GitHub"
   after="$(git -C src rev-parse FETCH_HEAD)"
   [[ "$before" == "$after" ]] && { log "up to date ($(git -C src rev-parse --short HEAD))"; return; }
   changed="$(git -C src diff --name-only "$before" "$after")"

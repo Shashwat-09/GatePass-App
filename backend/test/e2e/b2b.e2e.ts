@@ -64,7 +64,7 @@ describe('B2B channel, roles and event terms (e2e)', () => {
   it('distributor sets up UPI, sellers and prices (per seller too); every change is logged', async () => {
     const d = as(admin);
     await d.put('distributor/profile', { upiId: 'not a upi' }).expect(400);
-    await d.put('distributor/profile', { upiId: 'shashwat@okaxis', payeeName: 'Shashwat', holdMinutes: 20 }).expect(200);
+    await d.put('distributor/profile', { upiId: 'owner@okaxis', payeeName: 'Demo Owner', holdMinutes: 20 }).expect(200);
     await d.post('distributor/sellers', { phone: seller.phone, name: 'Ravi Tickets' }).expect(200);
     const t = (await d.post('distributor/sellers', { phone: trusted.phone, name: 'Meera Events', trusted: true }).expect(200)).body.data;
     // "Trusted" (tickets before payment) no longer exists for sellers: asking for it changes nothing.
@@ -81,7 +81,7 @@ describe('B2B channel, roles and event terms (e2e)', () => {
 
   it('sellers see only their own price, never the organiser’s rate', async () => {
     const mine = (await as(seller).get('reseller/events').expect(200)).body.data;
-    expect(mine.payTo).toEqual({ upiId: 'shashwat@okaxis', payeeName: 'Shashwat' });
+    expect(mine.payTo).toEqual({ upiId: 'owner@okaxis', payeeName: 'Demo Owner' });
     const tier = mine.items.find((e: { id: string }) => e.id === eventId).tiers[0];
     expect(tier).toEqual({ tierId, name: 'Stalls', listPricePaise: 120000, yourPricePaise: 85000, available: 10 });
     const theirs = (await as(trusted).get('reseller/events').expect(200)).body.data;
@@ -99,7 +99,7 @@ describe('B2B channel, roles and event terms (e2e)', () => {
       recipients: [{ phone: customerA, name: 'Asha', qty: 1, salePricePaise: 100000 }, { phone: customerB, qty: 1, email: 'b@example.com' }],
     }).expect(200)).body.data;
     expect(o).toMatchObject({ status: 'awaiting_payment', quantity: 2, unitPricePaise: 85000, totalPaise: 170000 });
-    expect(o.payTo.upiUri).toBe('upi://pay?pa=shashwat%40okaxis&pn=Shashwat&am=1700.00&cu=INR&tn=GatePass%20' + o.code);
+    expect(o.payTo.upiUri).toBe('upi://pay?pa=owner%40okaxis&pn=Demo%20Owner&am=1700.00&cu=INR&tn=GatePass%20' + o.code);
     expect(await ctx.ds.getRepository(Tier).findOneByOrFail({ id: tierId })).toMatchObject({ reserved: 2, b2bSold: 2, sold: 0 });
     await s.post(`reseller/orders/${o.id}/utr`, { utr: 'x' }).expect(400);
     expect((await s.post(`reseller/orders/${o.id}/utr`, { utr: '412345678901' }).expect(200)).body.data.status).toBe('payment_submitted');
