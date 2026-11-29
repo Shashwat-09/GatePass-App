@@ -1,0 +1,41 @@
+# ───── Node / NestJS backend ─────
+node_modules/
+dist/
+*.log
+.env
+.env.*
+!.env.example
+
+# ───── Flutter / Dart client ─────
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+*.iml
+.pub-cache/
+.pub/
+coverage/
+
+# platform runners: android/ and ios/ are committed (customised); others unused
+/linux/
+/macos/
+/windows/
+/web/
+
+# ───── tooling / editor / OS ─────
+.idea/
+.vscode/
+graphify-out/
+.DS_Store
+Thumbs.db
+
+# release secrets (never commit)
+android/key.properties
+*.jks
+*.keystore
+dump.rdb
+vendor/android/key.properties
+
+# Project settings with phone numbers: kept in the GitHub repository variable PROJECT_ENV instead.
+deploy/gcp/project.env

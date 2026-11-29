@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "660764400342",
+    "project_id": "gatepass-app-161798",
+    "storage_bucket": "gatepass-app-161798.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:660764400342:android:90c85005b0ed15b1fd4777",
+        "android_client_info": {
+          "package_name": "com.gatepass.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCNrUUi1krlbAKmnmprw2B1pQZgMzxodzs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:660764400342:android:edea812501313db4fd4777",
+        "android_client_info": {
+          "package_name": "com.gatepass.b2b"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCNrUUi1krlbAKmnmprw2B1pQZgMzxodzs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:660764400342:android:5639eb2e9692f164fd4777",
+        "android_client_info": {
+          "package_name": "com.gatepass.organiser"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCNrUUi1krlbAKmnmprw2B1pQZgMzxodzs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
